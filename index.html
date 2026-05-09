@@ -1086,7 +1086,7 @@
         <p>이름과 아바타 컬러를 정하면 첫 번째 게스트가 내 정보로 바뀌고 쇼룸에 입장합니다.</p>
         <label>
           Guest Name
-          <input id="guestNameInput" type="text" maxlength="18" placeholder="예: Jiwon" value="Mina" />
+          <input id="guestNameInput" type="text" maxlength="18" placeholder="예: Jiwon" value="Vans" />
         </label>
         <label>
           Avatar Color
@@ -1149,7 +1149,7 @@
 
         <div class="panel-body">
           <section>
-            <div class="section-title"><span>Choose Guest</span><span id="activeGuestLabel">Mina active</span></div>
+            <div class="section-title"><span>Choose Guest</span><span id="activeGuestLabel">Vans active</span></div>
             <div class="guest-grid" id="guestGrid"></div>
           </section>
 
@@ -1286,7 +1286,7 @@
     ];
 
     const guests = [
-      { id: "mina", name: "Mina", initials: "MN", color: "#9ee8d5", vibe: "Skate park scout", x: 18, y: 74 },
+      { id: "vans", name: "Vans", initials: "VN", color: "#9ee8d5", vibe: "Room host", x: 18, y: 74 },
       { id: "jay", name: "Jay", initials: "JY", color: "#ffd76a", vibe: "Live house regular", x: 32, y: 82 },
       { id: "seo", name: "Seo", initials: "SO", color: "#8fb8ff", vibe: "Archive hunter", x: 62, y: 80 },
       { id: "noa", name: "Noa", initials: "NA", color: "#ff9eb3", vibe: "Checkerboard fan", x: 82, y: 76 }
@@ -1363,13 +1363,13 @@
     const feedRef = roomRef ? roomRef.child("feed") : null;
     const notesRef = roomRef ? roomRef.child("notes") : null;
     const feed = [
-      "Mina entered Sidestripe Wall.",
+      "Vans opened Sidestripe Wall.",
       "Jay dropped a checker sticker.",
       "Seo saved Half Cab to the room board."
     ];
     const notes = [
       { guest: "Noa", text: "Checkerboard wins the room tonight." },
-      { guest: "Mina", text: "Old Skool still feels like the center of Vans." }
+      { guest: "Vans", text: "Old Skool still feels like the center of Vans." }
     ];
 
     function fallbackImage(name) {
