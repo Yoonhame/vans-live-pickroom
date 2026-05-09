@@ -1,0 +1,1909 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vans Live Pick Room</title>
+  <style>
+    :root {
+      --black: #080808;
+      --ink: #171411;
+      --red: #c8102e;
+      --red-dark: #890a1f;
+      --cream: #eee0ca;
+      --paper: #fff7ea;
+      --white: #fffdf7;
+      --mint: #9ee8d5;
+      --blue: #8fb8ff;
+      --yellow: #ffd76a;
+      --line: rgba(255, 253, 247, .2);
+      --dark-line: rgba(8, 8, 8, .16);
+      --shadow: 8px 8px 0 #080808;
+      --soft: 0 24px 70px rgba(0, 0, 0, .34);
+      --smooth: 520ms cubic-bezier(.2,.8,.2,1);
+      --fast: 180ms ease;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        #101010;
+      background-size: 34px 34px;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(200,16,46,.42), transparent 28%),
+        linear-gradient(140deg, rgba(158,232,213,.12), transparent 28%),
+        linear-gradient(220deg, rgba(143,184,255,.12), transparent 34%),
+        #101010;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: .1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(45deg, #fff 25%, transparent 25%),
+        linear-gradient(-45deg, #fff 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #fff 75%),
+        linear-gradient(-45deg, transparent 75%, #fff 75%);
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      background-size: 28px 28px;
+      mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .party-shell {
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .party-header {
+      display: grid;
+      grid-template-columns: minmax(250px, 1fr) auto minmax(260px, .8fr);
+      gap: 18px;
+      align-items: center;
+      max-width: 1540px;
+      margin: 0 auto 18px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      min-width: 164px;
+      padding: 10px 18px 8px;
+      color: var(--white);
+      background: var(--red);
+      border: 3px solid var(--white);
+      box-shadow: 5px 5px 0 var(--white);
+      font-size: clamp(42px, 6vw, 86px);
+      font-weight: 950;
+      line-height: .78;
+      text-transform: uppercase;
+      transform: skew(-8deg);
+    }
+
+    .brand-mark span {
+      transform: skew(8deg);
+    }
+
+    .brand-copy {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      padding: 6px 10px;
+      color: var(--black);
+      background: var(--white);
+      border: 2px solid var(--white);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3.5vw, 54px);
+      line-height: .88;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .live-pill {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 2px solid var(--line);
+      background: rgba(255, 253, 247, .12);
+      box-shadow: var(--soft);
+      backdrop-filter: blur(18px);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 11px;
+      height: 11px;
+      background: var(--mint);
+      border: 2px solid var(--white);
+      border-radius: 999px;
+      box-shadow: 0 0 22px var(--mint);
+      animation: livePulse 1.35s infinite;
+    }
+
+    .header-actions {
+      justify-self: end;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .action-btn,
+    .chip-btn,
+    .guest-btn,
+    .react-btn,
+    .send-btn {
+      border: 2px solid var(--white);
+      color: var(--white);
+      background: rgba(255,255,255,.09);
+      font-weight: 950;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform var(--fast), background var(--fast), box-shadow var(--fast), color var(--fast);
+    }
+
+    .action-btn {
+      min-height: 42px;
+      padding: 10px 13px;
+      box-shadow: 4px 4px 0 var(--white);
+    }
+
+    .action-btn.primary,
+    .send-btn {
+      color: var(--white);
+      background: var(--red);
+    }
+
+    .action-btn:hover,
+    .action-btn:focus-visible,
+    .chip-btn:hover,
+    .chip-btn:focus-visible,
+    .guest-btn:hover,
+    .guest-btn:focus-visible,
+    .react-btn:hover,
+    .react-btn:focus-visible,
+    .send-btn:hover,
+    .send-btn:focus-visible {
+      transform: translate(2px, 2px);
+      outline: none;
+    }
+
+    .party-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, .65fr);
+      gap: 18px;
+      max-width: 1540px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .showroom-wrap,
+    .party-panel {
+      border: 2px solid var(--line);
+      background: rgba(255, 253, 247, .08);
+      box-shadow: var(--soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .showroom-wrap {
+      position: sticky;
+      top: 18px;
+      min-height: calc(100vh - 126px);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .room-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .room-title h2 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 42px);
+      line-height: .9;
+      text-transform: uppercase;
+    }
+
+    .room-title p {
+      margin: 8px 0 0;
+      max-width: 70ch;
+      color: rgba(255,253,247,.72);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .room-code {
+      min-width: 154px;
+      padding: 9px 10px;
+      color: var(--black);
+      background: var(--white);
+      font-size: 11px;
+      font-weight: 950;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .mood-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+
+    .chip-btn.active {
+      color: var(--black);
+      background: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .showroom {
+      position: relative;
+      min-height: min(72vh, 720px);
+      border: 2px solid var(--line);
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.12) 0 1px, transparent 1px 100%),
+        linear-gradient(90deg, rgba(255,255,255,.11) 0 1px, transparent 1px 100%),
+        radial-gradient(circle at 50% 18%, rgba(255,253,247,.18), transparent 24%),
+        #151515;
+      background-size: 100% 54px, 54px 100%, auto, auto;
+    }
+
+    .showroom::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 38%;
+      z-index: -1;
+      background:
+        linear-gradient(145deg, transparent 0 47%, rgba(255,255,255,.14) 47% 49%, transparent 49%),
+        linear-gradient(25deg, transparent 0 45%, rgba(255,255,255,.12) 45% 47%, transparent 47%),
+        #0d0d0d;
+      border-top: 2px solid var(--line);
+    }
+
+    .showroom::after {
+      content: "LIVE PICK ROOM";
+      position: absolute;
+      left: 4%;
+      bottom: 6%;
+      color: rgba(255,255,255,.08);
+      font-size: clamp(56px, 11vw, 150px);
+      font-weight: 950;
+      line-height: .75;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .kinetic-banner {
+      position: absolute;
+      left: -8%;
+      top: 10%;
+      display: flex;
+      width: 116%;
+      padding: 8px 0;
+      color: var(--black);
+      background: var(--white);
+      border-top: 2px solid var(--black);
+      border-bottom: 2px solid var(--black);
+      transform: rotate(-5deg);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .kinetic-banner span {
+      flex: 0 0 auto;
+      padding-right: 28px;
+      font-size: 13px;
+      font-weight: 950;
+      text-transform: uppercase;
+      animation: marquee 18s linear infinite;
+    }
+
+    .stage {
+      position: absolute;
+      display: grid;
+      grid-template-rows: minmax(118px, 1fr) auto;
+      width: clamp(150px, 15vw, 210px);
+      min-height: 236px;
+      border: 2px solid rgba(255,253,247,.52);
+      background: rgba(255,253,247,.12);
+      box-shadow: 0 18px 58px rgba(0,0,0,.42);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transform: translate(-50%, -50%) rotate(var(--tilt));
+      transition: transform var(--smooth), border-color var(--smooth), background var(--smooth), box-shadow var(--smooth);
+      overflow: hidden;
+    }
+
+    .stage.active {
+      z-index: 6;
+      border-color: var(--mint);
+      background: rgba(158,232,213,.16);
+      box-shadow: 0 0 0 2px var(--mint), 0 24px 80px rgba(158,232,213,.24);
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+    }
+
+    .stage:hover,
+    .stage:focus-visible {
+      z-index: 8;
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.04);
+      outline: none;
+    }
+
+    .stage-media {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255,255,255,.3), transparent 34%),
+        rgba(255,253,247,.08);
+      border-bottom: 2px solid rgba(255,253,247,.28);
+    }
+
+    .stage-media img {
+      width: 100%;
+      height: 124px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 0 rgba(0,0,0,.28));
+      transition: transform var(--smooth);
+    }
+
+    .stage:hover .stage-media img {
+      transform: rotate(-4deg) scale(1.12);
+    }
+
+    .stage-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      padding: 5px 7px;
+      color: var(--black);
+      background: var(--yellow);
+      border: 2px solid var(--black);
+      font-size: 10px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .stage-copy {
+      display: grid;
+      gap: 7px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .stage-copy b {
+      font-size: 14px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .stage-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stage-stats span {
+      padding: 4px 6px;
+      color: var(--white);
+      background: rgba(8,8,8,.72);
+      border: 1px solid rgba(255,255,255,.28);
+      font-size: 10px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .avatar {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: var(--black);
+      background: var(--color);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      box-shadow: 0 12px 34px rgba(0,0,0,.38);
+      font-size: 13px;
+      font-weight: 950;
+      transform: translate(-50%, -50%);
+      transition: left var(--smooth), top var(--smooth), transform var(--fast), box-shadow var(--fast);
+      pointer-events: none;
+    }
+
+    .avatar.active {
+      box-shadow: 0 0 0 4px var(--red), 0 18px 46px rgba(0,0,0,.5);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .avatar::after {
+      content: attr(data-name);
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 50%;
+      max-width: 92px;
+      padding: 4px 6px;
+      color: var(--white);
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,.34);
+      font-size: 9px;
+      text-transform: uppercase;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sticker {
+      position: absolute;
+      z-index: 12;
+      display: grid;
+      place-items: center;
+      min-width: 58px;
+      min-height: 30px;
+      padding: 5px 8px;
+      color: var(--black);
+      background: var(--white);
+      border: 2px solid var(--black);
+      box-shadow: 4px 4px 0 rgba(0,0,0,.55);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      transform: translate(-50%, -50%) rotate(var(--rot));
+      animation: stickerIn 360ms cubic-bezier(.2,.8,.2,1);
+      pointer-events: none;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      z-index: 20;
+      padding: 8px 10px;
+      color: var(--black);
+      background: var(--mint);
+      border: 2px solid var(--black);
+      box-shadow: 5px 5px 0 rgba(0,0,0,.8);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      transform: translateX(-50%);
+      animation: toastPop 1500ms ease forwards;
+      pointer-events: none;
+    }
+
+    .party-panel {
+      overflow: hidden;
+    }
+
+    .panel-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 132px;
+      gap: 12px;
+      padding: 16px;
+      color: var(--black);
+      background: var(--paper);
+      border-bottom: 2px solid rgba(255,255,255,.22);
+    }
+
+    .panel-hero h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 50px);
+      line-height: .88;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .panel-hero p {
+      margin: 10px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 800;
+      word-break: keep-all;
+    }
+
+    .featured-product {
+      display: grid;
+      place-items: center;
+      min-height: 144px;
+      border: 3px solid var(--black);
+      background: var(--white);
+      overflow: hidden;
+    }
+
+    .featured-product img {
+      width: 100%;
+      height: 124px;
+      object-fit: contain;
+      transform: rotate(-7deg) scale(1.12);
+      filter: drop-shadow(0 8px 0 rgba(0,0,0,.25));
+    }
+
+    .panel-body {
+      padding: 14px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 9px;
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .guest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .guest-btn {
+      min-height: 62px;
+      padding: 9px;
+      text-align: left;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .guest-btn.active {
+      color: var(--black);
+      background: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .guest-btn b,
+    .guest-btn span {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .guest-btn b {
+      font-size: 13px;
+      line-height: 1.05;
+    }
+
+    .guest-btn span {
+      margin-top: 5px;
+      font-size: 10px;
+      opacity: .82;
+    }
+
+    .reaction-pad {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .react-btn {
+      min-height: 48px;
+      padding: 8px 6px;
+      background: rgba(255,255,255,.08);
+      font-size: 11px;
+    }
+
+    .react-btn strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .activity-feed,
+    .guestbook {
+      padding: 12px;
+      border: 2px solid rgba(255,255,255,.24);
+      background: rgba(0,0,0,.22);
+    }
+
+    .feed-list {
+      display: grid;
+      gap: 8px;
+      max-height: 142px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      display: grid;
+      gap: 3px;
+      padding: 8px;
+      color: var(--black);
+      background: var(--paper);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .feed-item b {
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .guestbook form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .guestbook input {
+      min-width: 0;
+      min-height: 42px;
+      padding: 10px;
+      border: 2px solid rgba(255,255,255,.3);
+      color: var(--white);
+      background: rgba(255,255,255,.08);
+      font-weight: 800;
+      outline: none;
+    }
+
+    .guestbook input:focus {
+      border-color: var(--mint);
+    }
+
+    .send-btn {
+      min-height: 42px;
+      padding: 9px 11px;
+    }
+
+    .wall {
+      display: grid;
+      gap: 8px;
+      max-height: 136px;
+      overflow: auto;
+      margin-top: 10px;
+    }
+
+    .wall-note {
+      padding: 8px;
+      color: var(--black);
+      background: var(--yellow);
+      border: 2px solid var(--black);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.35;
+      transform: rotate(-1deg);
+      word-break: keep-all;
+    }
+
+    .product-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-card {
+      min-height: 64px;
+      padding: 9px;
+      color: var(--black);
+      background: var(--paper);
+      border: 2px solid var(--black);
+    }
+
+    .stat-card span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--red);
+      font-size: 10px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .stat-card b {
+      display: block;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .fallback-art {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      min-height: 110px;
+      color: var(--white);
+      background:
+        linear-gradient(45deg, #111 25%, transparent 25%),
+        linear-gradient(-45deg, #111 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #111 75%),
+        linear-gradient(-45deg, transparent 75%, #111 75%),
+        var(--red);
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-size: 24px 24px;
+      font-size: 18px;
+      font-weight: 950;
+      text-align: center;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 var(--black);
+    }
+
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(200,16,46,.48), transparent 32%),
+        rgba(8,8,8,.88);
+      backdrop-filter: blur(22px);
+    }
+
+    .entry-overlay.hidden {
+      display: none;
+    }
+
+    .entry-card {
+      display: grid;
+      grid-template-columns: minmax(220px, .75fr) minmax(260px, 1fr);
+      gap: 18px;
+      width: min(920px, 100%);
+      border: 3px solid var(--white);
+      background: rgba(255,253,247,.12);
+      box-shadow: 12px 12px 0 rgba(255,255,255,.92), 0 30px 90px rgba(0,0,0,.5);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .qr-zone {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      padding: 14px;
+      color: var(--black);
+      background: var(--paper);
+      border: 3px solid var(--black);
+    }
+
+    .qr-box {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border: 3px solid var(--black);
+      background: var(--white);
+      overflow: hidden;
+    }
+
+    .qr-box img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .qr-box canvas,
+    .qr-box table,
+    .qr-box svg {
+      width: 92% !important;
+      height: 92% !important;
+    }
+
+    .fake-qr {
+      display: grid;
+      place-items: center;
+      width: 92%;
+      height: 92%;
+      color: var(--white);
+      background:
+        linear-gradient(45deg, #111 25%, transparent 25%),
+        linear-gradient(-45deg, #111 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #111 75%),
+        linear-gradient(-45deg, transparent 75%, #111 75%),
+        var(--red);
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-size: 20px 20px;
+      font-size: 18px;
+      font-weight: 950;
+      text-align: center;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 var(--black);
+    }
+
+    .qr-zone h2,
+    .entry-form h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 54px);
+      line-height: .88;
+      text-transform: uppercase;
+    }
+
+    .qr-zone p,
+    .entry-form p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 800;
+      word-break: keep-all;
+    }
+
+    .room-link {
+      padding: 8px;
+      border: 2px solid var(--black);
+      background: var(--white);
+      font-size: 11px;
+      font-weight: 950;
+      line-height: 1.35;
+      word-break: break-all;
+    }
+
+    .room-link a {
+      color: var(--black);
+      text-decoration: underline;
+    }
+
+    .entry-form {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      padding: 14px;
+    }
+
+    .entry-form label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .entry-form input[type="text"] {
+      min-height: 46px;
+      padding: 10px;
+      border: 2px solid var(--white);
+      color: var(--white);
+      background: rgba(255,255,255,.08);
+      font-weight: 900;
+      outline: none;
+    }
+
+    .entry-form input[type="text"]:focus {
+      border-color: var(--mint);
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-swatch {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--white);
+      background: var(--swatch);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform var(--fast), box-shadow var(--fast);
+    }
+
+    .color-swatch.active {
+      box-shadow: 0 0 0 4px var(--red);
+      transform: rotate(-4deg);
+    }
+
+    .entry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .45; transform: scale(.72); }
+    }
+
+    @keyframes stickerIn {
+      from { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) scale(.4); }
+      to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) scale(1); }
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, -10px); }
+      15%, 82% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -8px); }
+    }
+
+    @media (max-width: 1120px) {
+      .party-header {
+        grid-template-columns: 1fr;
+      }
+
+      .live-pill,
+      .header-actions {
+        justify-self: stretch;
+      }
+
+      .header-actions {
+        justify-content: flex-start;
+      }
+
+      .party-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .showroom-wrap {
+        position: relative;
+        top: auto;
+        min-height: auto;
+      }
+
+      .showroom {
+        min-height: 760px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .party-shell {
+        padding: 10px;
+      }
+
+      .brand-lockup {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .brand-mark {
+        min-width: 142px;
+      }
+
+      .room-toolbar,
+      .panel-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .room-code {
+        text-align: left;
+      }
+
+      .showroom {
+        min-height: 980px;
+      }
+
+      .stage {
+        width: min(44vw, 174px);
+      }
+
+      .guest-grid,
+      .reaction-pad,
+      .product-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .entry-card {
+        grid-template-columns: 1fr;
+        max-height: calc(100vh - 36px);
+        overflow: auto;
+        box-shadow: 7px 7px 0 rgba(255,255,255,.92);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="entry-overlay" id="entryOverlay">
+    <div class="entry-card">
+      <section class="qr-zone">
+        <h2>Join The Room</h2>
+        <div class="qr-box" id="qrBox" aria-label="Vans Live Pick Room 접속 QR"></div>
+        <p>같은 파일이나 배포된 URL을 친구들이 열 수 있게 QR로 공유하세요. 로컬 파일 주소는 같은 기기에서만 바로 열릴 수 있습니다.</p>
+        <div class="room-link" id="roomLink">loading room link...</div>
+      </section>
+
+      <form class="entry-form" id="entryForm">
+        <div class="eyebrow">Guest Check-In</div>
+        <h2>Set Your Guest</h2>
+        <p>이름과 아바타 컬러를 정하면 첫 번째 게스트가 내 정보로 바뀌고 쇼룸에 입장합니다.</p>
+        <label>
+          Guest Name
+          <input id="guestNameInput" type="text" maxlength="18" placeholder="예: Jiwon" value="Mina" />
+        </label>
+        <label>
+          Avatar Color
+          <div class="color-row" id="colorRow"></div>
+        </label>
+        <div class="entry-actions">
+          <button class="action-btn primary" type="submit">Enter Room</button>
+          <button class="action-btn" id="skipEntryBtn" type="button">Use Demo Guests</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main class="party-shell">
+    <header class="party-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-label="Vans"><span>Vans</span></div>
+        <div class="brand-copy">
+          <div class="eyebrow">Real-Time Vans Vote Showroom</div>
+          <h1>Live Pick Room</h1>
+        </div>
+      </div>
+      <div class="live-pill"><span class="live-dot" aria-hidden="true"></span><span id="liveStatus">4 guests live</span></div>
+      <div class="header-actions">
+        <button class="action-btn" id="shuffleBtn" type="button">Shuffle Guests</button>
+        <button class="action-btn primary" id="spotlightBtn" type="button">Spotlight Pick</button>
+      </div>
+    </header>
+
+    <section class="party-layout">
+      <section class="showroom-wrap">
+        <div class="room-toolbar">
+          <div class="room-title">
+            <h2>Walk The Showroom Together</h2>
+            <p>게스트를 선택하고 쇼룸 바닥을 클릭하면 아바타가 이동합니다. 제품 스테이지를 누르면 모두가 보는 하이라이트가 바뀌고, 반응 버튼으로 스티커와 좋아요를 남길 수 있습니다.</p>
+          </div>
+          <div class="room-code">Room ID<br>OTW-1966</div>
+        </div>
+
+        <div class="mood-chips" id="moodChips"></div>
+
+        <div class="showroom" id="showroom" aria-label="Interactive Vans party showroom">
+          <div class="kinetic-banner">
+            <span>Vans Live Pick Room / Vote In Real Time / Move Your Avatar / Shape The Showroom / </span>
+            <span>Vans Live Pick Room / Vote In Real Time / Move Your Avatar / Shape The Showroom / </span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="party-panel" aria-live="polite">
+        <div class="panel-hero">
+          <div>
+            <h2 id="selectedName">Old Skool Shoe</h2>
+            <p id="selectedCopy">Sidestripe가 쇼룸 중앙에서 가장 먼저 시선을 끄는 Vans 아이콘.</p>
+          </div>
+          <div class="featured-product" id="featuredProduct">
+            <img id="featuredImage" src="" alt="" decoding="async" />
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <section>
+            <div class="section-title"><span>Choose Guest</span><span id="activeGuestLabel">Mina active</span></div>
+            <div class="guest-grid" id="guestGrid"></div>
+          </section>
+
+          <section>
+            <div class="section-title"><span>React To Exhibit</span><span id="selectedStats">0 likes</span></div>
+            <div class="reaction-pad" id="reactionPad"></div>
+          </section>
+
+          <section>
+            <div class="section-title"><span>Product Pulse</span><span>live room stats</span></div>
+            <div class="product-stats">
+              <div class="stat-card"><span>Likes</span><b id="likeCount">0</b></div>
+              <div class="stat-card"><span>Stickers</span><b id="stickerCount">0</b></div>
+              <div class="stat-card"><span>Visitors</span><b id="visitorCount">4</b></div>
+            </div>
+          </section>
+
+          <section class="activity-feed">
+            <div class="section-title"><span>Live Activity</span><span>simulated multi-user</span></div>
+            <div class="feed-list" id="feedList"></div>
+          </section>
+
+          <section class="guestbook">
+            <div class="section-title"><span>Guestbook Wall</span><span>leave a note</span></div>
+            <form id="guestbookForm">
+              <input id="guestbookInput" type="text" maxlength="58" placeholder="오늘의 Vans 무드를 남겨보세요" />
+              <button class="send-btn" type="submit">Post</button>
+            </form>
+            <div class="wall" id="wall"></div>
+          </section>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>/* qrcodejs embedded */var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();</script>
+  <script>
+    (function renderEmergencyQr() {
+      var qrBox = document.getElementById("qrBox");
+      var roomLink = document.getElementById("roomLink");
+      if (!qrBox || !roomLink) return;
+      var isShareable = location.protocol === "https:" || location.protocol === "http:";
+      var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+      var url = (!isShareable || isLocal) ? "https://stalwart-duckanoo-13985a.netlify.app/" : location.href;
+      roomLink.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>';
+      qrBox.innerHTML = "";
+      try {
+        if (typeof QRCode !== "undefined") {
+          new QRCode(qrBox, {
+            text: url,
+            width: 232,
+            height: 232,
+            colorDark: "#111111",
+            colorLight: "#fffdf7",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          qrBox.innerHTML = '<div class="fake-qr">Open<br>Link</div>';
+        }
+      } catch (error) {
+        qrBox.innerHTML = '<div class="fake-qr">Open<br>Link</div>';
+      }
+    })();
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script>
+    const products = [
+      {
+        id: "old-skool",
+        name: "Old Skool Shoe",
+        room: "Sidestripe Wall",
+        copy: "Sidestripe가 쇼룸 중앙에서 가장 먼저 시선을 끄는 Vans 아이콘.",
+        tags: ["classic", "street", "sidestripe"],
+        x: 25,
+        y: 37,
+        tilt: "-3deg",
+        image: "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_573,e_unsharp_mask:100,w_458/dpr_2.0/v1742252407/VN000D3HY28-HERO/Old-Skool-Shoe-VANS-Black-White-HERO.png",
+        likes: 12,
+        stickers: 3
+      },
+      {
+        id: "slip-on",
+        name: "Checkerboard Slip-On",
+        room: "Checker Stage",
+        copy: "끈 없이 바로 입장하는 체커보드 팝 컬처 스테이지.",
+        tags: ["checkerboard", "easy", "pop"],
+        x: 51,
+        y: 31,
+        tilt: "2deg",
+        image: "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_573,e_unsharp_mask:100,w_458/dpr_2.0/v1742252418/VN0A4BHOTYQ-HERO/Classic-SlipOn-Wide-Checkerboard-Shoe-VANS-Black-Classic-White-HERO.png",
+        likes: 9,
+        stickers: 4
+      },
+      {
+        id: "sk8-hi",
+        name: "Sk8-Hi Shoe",
+        room: "High-Top Booth",
+        copy: "발목 위로 올라오는 실루엣이 파티 룩의 볼륨을 키워주는 부스.",
+        tags: ["high-top", "bold", "skate"],
+        x: 77,
+        y: 43,
+        tilt: "-2deg",
+        image: "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_573,e_unsharp_mask:100,w_458/dpr_2.0/v1742252411/VN000D5IB8C-HERO/Sk8Hi-Shoe-VANS-Black-White-HERO.png",
+        likes: 7,
+        stickers: 2
+      },
+      {
+        id: "knu-skool",
+        name: "Knu Skool Shoe",
+        room: "Chunky Lounge",
+        copy: "90년대 볼륨과 두꺼운 레이스로 가장 크게 반응을 끌어내는 라운지.",
+        tags: ["chunky", "retro", "street"],
+        x: 38,
+        y: 68,
+        tilt: "3deg",
+        image: "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_573,e_unsharp_mask:100,w_458/dpr_2.0/v1755187209/VN0009QC6BT-HERO/Knu-Skool-Shoe-VANS-BlackTrue-White-HERO.png",
+        likes: 15,
+        stickers: 5
+      },
+      {
+        id: "half-cab",
+        name: "Half Cab Shoe",
+        room: "Skate Heritage Case",
+        copy: "스트릿 스케이트의 실제 습관이 제품 디자인이 된 헤리티지 케이스.",
+        tags: ["skate", "heritage", "mid-top"],
+        x: 68,
+        y: 70,
+        tilt: "-3deg",
+        image: "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_573,e_unsharp_mask:100,w_458/dpr_2.0/v1742252415/VN000D3PBLK-HERO/Half-Cab-Shoe-VANS-Black-HERO.png",
+        likes: 10,
+        stickers: 2
+      }
+    ];
+
+    const guests = [
+      { id: "mina", name: "Mina", initials: "MN", color: "#9ee8d5", vibe: "Skate park scout", x: 18, y: 74 },
+      { id: "jay", name: "Jay", initials: "JY", color: "#ffd76a", vibe: "Live house regular", x: 32, y: 82 },
+      { id: "seo", name: "Seo", initials: "SO", color: "#8fb8ff", vibe: "Archive hunter", x: 62, y: 80 },
+      { id: "noa", name: "Noa", initials: "NA", color: "#ff9eb3", vibe: "Checkerboard fan", x: 82, y: 76 }
+    ];
+
+    const moods = [
+      { label: "All Room", value: "all" },
+      { label: "Skate", value: "skate" },
+      { label: "Street", value: "street" },
+      { label: "Checker", value: "checkerboard" },
+      { label: "Heritage", value: "heritage" }
+    ];
+
+    const reactions = [
+      { label: "Like", icon: "+1", type: "like" },
+      { label: "Fire", icon: "Hot", type: "fire" },
+      { label: "Sticker", icon: "Tag", type: "sticker" },
+      { label: "Pick", icon: "Pick", type: "pick" }
+    ];
+
+    const showroom = document.getElementById("showroom");
+    const moodChips = document.getElementById("moodChips");
+    const guestGrid = document.getElementById("guestGrid");
+    const reactionPad = document.getElementById("reactionPad");
+    const feedList = document.getElementById("feedList");
+    const wall = document.getElementById("wall");
+    const guestbookForm = document.getElementById("guestbookForm");
+    const guestbookInput = document.getElementById("guestbookInput");
+    const selectedName = document.getElementById("selectedName");
+    const selectedCopy = document.getElementById("selectedCopy");
+    const featuredProduct = document.getElementById("featuredProduct");
+    const activeGuestLabel = document.getElementById("activeGuestLabel");
+    const selectedStats = document.getElementById("selectedStats");
+    const likeCount = document.getElementById("likeCount");
+    const stickerCount = document.getElementById("stickerCount");
+    const visitorCount = document.getElementById("visitorCount");
+    const liveStatus = document.getElementById("liveStatus");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const spotlightBtn = document.getElementById("spotlightBtn");
+    const entryOverlay = document.getElementById("entryOverlay");
+    const entryForm = document.getElementById("entryForm");
+    const skipEntryBtn = document.getElementById("skipEntryBtn");
+    const guestNameInput = document.getElementById("guestNameInput");
+    const colorRow = document.getElementById("colorRow");
+    const qrBox = document.getElementById("qrBox");
+    const roomLink = document.getElementById("roomLink");
+
+    let activeGuestId = guests[0].id;
+    let activeProductId = products[0].id;
+    let activeMood = "all";
+    let selectedColor = guests[0].color;
+    const shareUrl = "https://stalwart-duckanoo-13985a.netlify.app/";
+    const avatarColors = ["#9ee8d5", "#ffd76a", "#8fb8ff", "#ff9eb3", "#ff7a59", "#f7f2ea"];
+    const clientId = localStorage.getItem("vansRoomClientId") || `guest-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem("vansRoomClientId", clientId);
+    let realtimeStarted = false;
+    const firebaseConfig = {
+      apiKey: "AIzaSyBA33kmmuBJKcdjxWdVXKw3trD9GQepsgI",
+      authDomain: "vans-room-party.firebaseapp.com",
+      databaseURL: "https://vans-room-party-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "vans-room-party",
+      storageBucket: "vans-room-party.firebasestorage.app",
+      messagingSenderId: "88479868618",
+      appId: "1:88479868618:web:a8915e2ee68f66ce6fb633",
+      measurementId: "G-J6N4M1K2L2"
+    };
+    const firebaseReady = typeof firebase !== "undefined" && firebase.initializeApp && firebase.database;
+    if (firebaseReady) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const roomRef = firebaseReady ? firebase.database().ref("rooms/vans-room-party") : null;
+    const guestsRef = roomRef ? roomRef.child("guests") : null;
+    const productsRef = roomRef ? roomRef.child("products") : null;
+    const feedRef = roomRef ? roomRef.child("feed") : null;
+    const notesRef = roomRef ? roomRef.child("notes") : null;
+    const feed = [
+      "Mina entered Sidestripe Wall.",
+      "Jay dropped a checker sticker.",
+      "Seo saved Half Cab to the room board."
+    ];
+    const notes = [
+      { guest: "Noa", text: "Checkerboard wins the room tonight." },
+      { guest: "Mina", text: "Old Skool still feels like the center of Vans." }
+    ];
+
+    function fallbackImage(name) {
+      const safeName = name.replace(/[<>&]/g, "");
+      return `<div class="fallback-art" role="img" aria-label="${safeName} fallback">Vans<br>${safeName.split(" ")[0]}</div>`;
+    }
+
+    function handleImageError(img) {
+      const wrap = img.parentElement;
+      if (!wrap) return;
+      wrap.innerHTML = fallbackImage(img.alt || "Product");
+    }
+
+    function initialsFromName(name) {
+      const cleaned = name.trim();
+      if (!cleaned) return "ME";
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+
+    function setupQr() {
+      const isShareablePage = window.location.protocol === "https:" || window.location.protocol === "http:";
+      const isLocalhost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+      const url = isShareablePage && !isLocalhost ? window.location.href : shareUrl;
+      if (!url) {
+        roomLink.textContent = "Deploy this page first, then open the deployed URL to generate a phone QR.";
+        qrBox.innerHTML = `<div class="fake-qr">Deploy<br>First</div>`;
+        return;
+      }
+      roomLink.innerHTML = `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+      qrBox.innerHTML = "";
+      try {
+        if (typeof QRCode === "undefined") throw new Error("QR library missing");
+        new QRCode(qrBox, {
+          text: url,
+          width: 232,
+          height: 232,
+          colorDark: "#111111",
+          colorLight: "#fffdf7",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (error) {
+        qrBox.innerHTML = `<div class="fake-qr">Open<br>Link</div>`;
+      }
+    }
+
+    function watchImageTimeout(img, delay = 3200) {
+      window.setTimeout(() => {
+        if (img.isConnected && (!img.complete || img.naturalWidth === 0)) {
+          handleImageError(img);
+        }
+      }, delay);
+    }
+
+    function renderColorChoices() {
+      colorRow.innerHTML = avatarColors.map(color => `
+        <button class="color-swatch ${color === selectedColor ? "active" : ""}" type="button" style="--swatch:${color}" data-color="${color}" aria-label="Choose ${color}"></button>
+      `).join("");
+      colorRow.querySelectorAll("button").forEach(button => {
+        const chooseColor = event => {
+          event.preventDefault();
+          event.stopPropagation();
+          selectedColor = button.dataset.color;
+          renderColorChoices();
+        };
+        button.addEventListener("pointerdown", chooseColor);
+        button.addEventListener("click", chooseColor);
+      });
+    }
+
+    async function enterRoom(useDemo = false) {
+      const baseName = useDemo ? (guestNameInput.value.trim() || "Guest") : (guestNameInput.value.trim() || "Guest");
+      const guestName = useDemo ? `${baseName}` : baseName;
+      const guest = {
+        id: clientId,
+        name: guestName,
+        initials: initialsFromName(guestName),
+        color: selectedColor,
+        vibe: "Live guest",
+        x: 18 + Math.random() * 64,
+        y: 66 + Math.random() * 18
+      };
+
+      if (!useDemo) {
+        selectedColor = guest.color;
+      }
+      activeGuestId = clientId;
+      guests.splice(0, guests.length, guest);
+      entryOverlay.classList.add("hidden");
+      renderGuests();
+      renderAvatars();
+      updatePanel();
+      addFeed(`${guest.name} checked into Vans Live Pick Room.`);
+      showToast("welcome to the room");
+      startRealtime();
+      postRealtime("/api/join", guest);
+    }
+
+    function activeGuest() {
+      return guests.find(guest => guest.id === activeGuestId) || guests.find(guest => guest.id === clientId) || guests[0] || {
+        id: clientId,
+        name: "Guest",
+        initials: "ME",
+        color: selectedColor,
+        vibe: "Live guest",
+        x: 50,
+        y: 75
+      };
+    }
+
+    function activeProduct() {
+      return products.find(product => product.id === activeProductId) || products[0];
+    }
+
+    function productVisible(product) {
+      return activeMood === "all" || product.tags.includes(activeMood);
+    }
+
+    function addFeed(text) {
+      feed.unshift(text);
+      if (feed.length > 7) feed.pop();
+      renderFeed();
+    }
+
+    function pushFeed(text) {
+      if (!feedRef) {
+        addFeed(text);
+        return;
+      }
+      feedRef.transaction(current => {
+        const items = Array.isArray(current) ? current : [];
+        return [text, ...items].slice(0, 9);
+      });
+    }
+
+    function seedProducts() {
+      if (!productsRef) return;
+      productsRef.once("value").then(snapshot => {
+        if (snapshot.exists()) return;
+        const productState = {};
+        products.forEach(product => {
+          productState[product.id] = {
+            id: product.id,
+            likes: product.likes,
+            stickers: product.stickers
+          };
+        });
+        productsRef.set(productState);
+        feedRef.set(["Room opened for Vans Live Pick Room.", "Scan the QR to join live."]);
+        notesRef.set([{ guest: "Room", text: "Leave the first real guestbook note." }]);
+      });
+    }
+
+    async function postRealtime(path, payload = {}) {
+      try {
+        if (!roomRef) {
+          showToast("firebase unavailable");
+          return;
+        }
+        if (path === "/api/join") {
+          await guestsRef.child(payload.id).set({
+            ...payload,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+          guestsRef.child(payload.id).onDisconnect().remove();
+          pushFeed(`${payload.name} joined the real-time room.`);
+        }
+        if (path === "/api/move") {
+          await guestsRef.child(payload.id).update({
+            x: payload.x,
+            y: payload.y,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+        }
+        if (path === "/api/react") {
+          const productRef = productsRef.child(payload.productId);
+          await productRef.transaction(current => {
+            const next = current || { id: payload.productId, likes: 0, stickers: 0 };
+            if (payload.type === "like") next.likes = (Number(next.likes) || 0) + 1;
+            if (payload.type === "fire") next.likes = (Number(next.likes) || 0) + 2;
+            if (payload.type === "sticker") next.stickers = (Number(next.stickers) || 0) + 1;
+            if (payload.type === "pick") {
+              next.likes = (Number(next.likes) || 0) + 1;
+              next.stickers = (Number(next.stickers) || 0) + 1;
+            }
+            return next;
+          });
+          const actionText = {
+            like: `${payload.guestName} liked ${payload.productName}.`,
+            fire: `${payload.guestName} called ${payload.productName} the loudest piece.`,
+            sticker: `${payload.guestName} tagged ${payload.productName}.`,
+            pick: `${payload.guestName} made ${payload.productName} a party pick.`
+          };
+          pushFeed(actionText[payload.type] || `${payload.guestName} reacted to ${payload.productName}.`);
+        }
+        if (path === "/api/note") {
+          notesRef.transaction(current => {
+            const items = Array.isArray(current) ? current : [];
+            return [{ guest: payload.guest, text: payload.text }, ...items].slice(0, 6);
+          });
+          pushFeed(`${payload.guest} posted on the guestbook wall.`);
+        }
+        if (path === "/api/heartbeat") {
+          await guestsRef.child(payload.id).update({
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+        }
+      } catch (error) {
+        showToast("firebase sync error");
+      }
+    }
+
+    async function syncRealtime() {
+      try {
+        if (!roomRef) return;
+        const snapshot = await roomRef.once("value");
+        applyServerState(snapshot.val());
+      } catch (error) {
+        return;
+      }
+    }
+
+    async function heartbeat() {
+      await postRealtime("/api/heartbeat", { id: clientId });
+    }
+
+    function applyServerState(state) {
+      if (!state) return;
+      if (state.guests) {
+        guests.splice(0, guests.length, ...Object.values(state.guests));
+      }
+      if (state.products) {
+        Object.values(state.products).forEach(remote => {
+          const local = products.find(product => product.id === remote.id);
+          if (local) {
+            local.likes = Number(remote.likes) || 0;
+            local.stickers = Number(remote.stickers) || 0;
+          }
+        });
+      }
+      if (Array.isArray(state.feed)) {
+        feed.splice(0, feed.length, ...state.feed);
+      }
+      if (Array.isArray(state.notes)) {
+        notes.splice(0, notes.length, ...state.notes);
+      }
+      if (!guests.some(guest => guest.id === activeGuestId) && guests.length) {
+        activeGuestId = guests.some(guest => guest.id === clientId) ? clientId : guests[0].id;
+      }
+      renderGuests();
+      renderAvatars();
+      renderFeed();
+      renderWall();
+      updatePanel();
+    }
+
+    function startRealtime() {
+      if (realtimeStarted) return;
+      realtimeStarted = true;
+      if (!roomRef) {
+        showToast("firebase unavailable");
+        return;
+      }
+      seedProducts();
+      roomRef.on("value", snapshot => applyServerState(snapshot.val()));
+      window.setInterval(heartbeat, 9000);
+    }
+
+    function showToast(text) {
+      const oldToast = showroom.querySelector(".toast");
+      if (oldToast) oldToast.remove();
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = text;
+      showroom.appendChild(toast);
+      window.setTimeout(() => toast.remove(), 1600);
+    }
+
+    function renderMoodChips() {
+      moodChips.innerHTML = moods.map(mood => `
+        <button class="chip-btn ${mood.value === activeMood ? "active" : ""}" type="button" data-mood="${mood.value}">
+          ${mood.label}
+        </button>
+      `).join("");
+      moodChips.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          activeMood = button.dataset.mood;
+          renderMoodChips();
+          updateStageStates();
+          showToast(`${button.textContent.trim()} filter`);
+        });
+      });
+    }
+
+    function renderStages() {
+      products.forEach(product => {
+        const stage = document.createElement("button");
+        stage.className = "stage";
+        stage.type = "button";
+        stage.dataset.id = product.id;
+        stage.style.left = `${product.x}%`;
+        stage.style.top = `${product.y}%`;
+        stage.style.setProperty("--tilt", product.tilt);
+        stage.innerHTML = `
+          <div class="stage-media">
+            <span class="stage-badge">${product.room}</span>
+            <img src="${product.image}" alt="${product.name}" loading="lazy" decoding="async" onerror="handleImageError(this)">
+          </div>
+          <div class="stage-copy">
+            <b>${product.name}</b>
+            <div class="stage-stats">
+              <span data-like>${product.likes} likes</span>
+              <span data-sticker>${product.stickers} tags</span>
+            </div>
+          </div>
+        `;
+        watchImageTimeout(stage.querySelector("img"));
+        stage.addEventListener("click", event => {
+          event.stopPropagation();
+          selectProduct(product.id, true);
+          moveGuestTo(product.x, product.y + 18);
+        });
+        showroom.appendChild(stage);
+      });
+    }
+
+    function renderGuests() {
+      guestGrid.innerHTML = guests.map(guest => `
+        <button class="guest-btn ${guest.id === activeGuestId ? "active" : ""}" type="button" data-id="${guest.id}">
+          <b>${guest.name}</b>
+          <span>${guest.vibe}</span>
+        </button>
+      `).join("");
+      guestGrid.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          if (button.dataset.id !== clientId) {
+            showToast("other guests are view only");
+            return;
+          }
+          activeGuestId = button.dataset.id;
+          renderGuests();
+          renderAvatars();
+          updatePanel();
+        });
+      });
+    }
+
+    function renderAvatars() {
+      showroom.querySelectorAll(".avatar").forEach(node => node.remove());
+      guests.forEach(guest => {
+        const avatar = document.createElement("div");
+        avatar.className = `avatar ${guest.id === activeGuestId ? "active" : ""}`;
+        avatar.dataset.name = guest.name;
+        avatar.style.setProperty("--x", `${guest.x}%`);
+        avatar.style.setProperty("--y", `${guest.y}%`);
+        avatar.style.setProperty("--color", guest.color);
+        avatar.textContent = guest.initials;
+        showroom.appendChild(avatar);
+      });
+    }
+
+    function renderReactions() {
+      reactionPad.innerHTML = reactions.map(reaction => `
+        <button class="react-btn" type="button" data-type="${reaction.type}">
+          <strong>${reaction.icon}</strong>${reaction.label}
+        </button>
+      `).join("");
+      reactionPad.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => react(button.dataset.type));
+      });
+    }
+
+    function renderFeed() {
+      feedList.innerHTML = feed.map(item => `<div class="feed-item"><b>Live</b>${item}</div>`).join("");
+    }
+
+    function renderWall() {
+      wall.innerHTML = notes.map(note => `<div class="wall-note">${note.guest}: ${note.text}</div>`).join("");
+    }
+
+    function updateStageStates() {
+      showroom.querySelectorAll(".stage").forEach(stage => {
+        const product = products.find(item => item.id === stage.dataset.id);
+        stage.classList.toggle("active", stage.dataset.id === activeProductId);
+        stage.style.opacity = productVisible(product) ? "1" : ".28";
+        stage.style.pointerEvents = productVisible(product) ? "auto" : "none";
+        if (product) {
+          const likeNode = stage.querySelector("[data-like]");
+          const stickerNode = stage.querySelector("[data-sticker]");
+          if (likeNode) likeNode.textContent = `${product.likes} likes`;
+          if (stickerNode) stickerNode.textContent = `${product.stickers} tags`;
+        }
+      });
+    }
+
+    function updatePanel() {
+      const product = activeProduct();
+      const guest = activeGuest();
+      selectedName.textContent = product.name;
+      selectedCopy.textContent = product.copy;
+      activeGuestLabel.textContent = `${guest.name} active`;
+      selectedStats.textContent = `${product.likes} likes`;
+      likeCount.textContent = product.likes;
+      stickerCount.textContent = product.stickers;
+      visitorCount.textContent = guests.length;
+      liveStatus.textContent = `${guests.length} guests live`;
+      featuredProduct.innerHTML = `<img id="featuredImage" src="${product.image}" alt="${product.name}" loading="lazy" decoding="async" onerror="handleImageError(this)">`;
+      watchImageTimeout(featuredProduct.querySelector("img"));
+      updateStageStates();
+    }
+
+    function selectProduct(id, announce = false) {
+      activeProductId = id;
+      updatePanel();
+      if (announce) {
+        addFeed(`${activeGuest().name} moved to ${activeProduct().room}.`);
+      }
+    }
+
+    function moveGuestTo(x, y) {
+      const guest = activeGuest();
+      guest.x = Math.max(8, Math.min(92, x));
+      guest.y = Math.max(18, Math.min(88, y));
+      renderAvatars();
+      postRealtime("/api/move", { id: guest.id, x: guest.x, y: guest.y });
+    }
+
+    function addSticker(label, product) {
+      const sticker = document.createElement("div");
+      sticker.className = "sticker";
+      sticker.style.left = `${product.x + (Math.random() * 18 - 9)}%`;
+      sticker.style.top = `${product.y - 13 + (Math.random() * 12 - 6)}%`;
+      sticker.style.setProperty("--rot", `${Math.random() * 18 - 9}deg`);
+      sticker.textContent = label;
+      showroom.appendChild(sticker);
+    }
+
+    function react(type) {
+      const guest = activeGuest();
+      const product = activeProduct();
+      if (type === "like") {
+        product.likes += 1;
+        addSticker("+1", product);
+        addFeed(`${guest.name} liked ${product.name}.`);
+      }
+      if (type === "fire") {
+        product.likes += 2;
+        addSticker("HOT", product);
+        addFeed(`${guest.name} called ${product.name} the loudest piece.`);
+      }
+      if (type === "sticker") {
+        product.stickers += 1;
+        addSticker("OTW", product);
+        addFeed(`${guest.name} tagged ${product.room}.`);
+      }
+      if (type === "pick") {
+        product.likes += 1;
+        product.stickers += 1;
+        addSticker("PICK", product);
+        addFeed(`${guest.name} made ${product.name} a party pick.`);
+      }
+      updatePanel();
+      postRealtime("/api/react", {
+        type,
+        productId: product.id,
+        productName: product.name,
+        guestName: guest.name
+      });
+    }
+
+    function shuffleGuests() {
+      guests.forEach(guest => {
+        guest.x = 12 + Math.random() * 76;
+        guest.y = 56 + Math.random() * 30;
+      });
+      renderAvatars();
+      addFeed("The room shuffled into a new showroom formation.");
+      showToast("guests shuffled");
+    }
+
+    function spotlightPick() {
+      const top = [...products].sort((a, b) => (b.likes + b.stickers) - (a.likes + a.stickers))[0];
+      selectProduct(top.id, true);
+      addSticker("TOP", top);
+      showToast(`${top.name} spotlight`);
+    }
+
+    showroom.addEventListener("click", event => {
+      const rect = showroom.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+      moveGuestTo(x, y);
+      addFeed(`${activeGuest().name} crossed the showroom floor.`);
+    });
+
+    guestbookForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = guestbookInput.value.trim();
+      if (!text) return;
+      notes.unshift({ guest: activeGuest().name, text });
+      if (notes.length > 5) notes.pop();
+      guestbookInput.value = "";
+      renderWall();
+      addFeed(`${activeGuest().name} posted on the guestbook wall.`);
+      postRealtime("/api/note", { guest: activeGuest().name, text });
+    });
+
+    entryForm.addEventListener("submit", event => {
+      event.preventDefault();
+      enterRoom(false);
+    });
+
+    entryForm.querySelector('button[type="submit"]').addEventListener("pointerdown", event => {
+      event.preventDefault();
+      enterRoom(false);
+    });
+
+    skipEntryBtn.addEventListener("click", () => enterRoom(true));
+
+    shuffleBtn.addEventListener("click", shuffleGuests);
+    spotlightBtn.addEventListener("click", spotlightPick);
+
+    setupQr();
+    renderColorChoices();
+    renderMoodChips();
+    renderStages();
+    renderGuests();
+    renderAvatars();
+    renderReactions();
+    renderFeed();
+    renderWall();
+    updatePanel();
+  </script>
+</body>
+</html>
+
